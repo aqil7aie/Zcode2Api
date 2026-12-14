@@ -1,15 +1,49 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"os"
 	"strings"
+	"time"
 
 	"zcode2api/internal/config"
 	"zcode2api/internal/gateway"
 )
+
+// fixResolverForAndroid: on Android/Termux there is no /etc/resolv.conf,
+// so Go's pure resolver has no nameservers and every upstream dial fails
+// with "no such host". When resolv.conf is missing or has no nameserver
+// line, point the default resolver at public DNS. All upstream clients
+// use net.Dialer with a nil Resolver (or the default transport), so
+// net.DefaultResolver covers them. Harmless on desktop: a readable
+// resolv.conf with a nameserver leaves everything untouched.
+func fixResolverForAndroid() {
+	if b, err := os.ReadFile("/etc/resolv.conf"); err == nil &&
+		strings.Contains(string(b), "nameserver") {
+		return
+	}
+	servers := []string{"1.1.1.1:53", "8.8.8.8:53"}
+	net.DefaultResolver = &net.Resolver{
+		PreferGo: true,
+		Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
+			d := net.Dialer{Timeout: 5 * time.Second}
+			var lastErr error
+			for _, s := range servers {
+				conn, err := d.DialContext(ctx, "udp", s)
+				if err == nil {
+					return conn, nil
+				}
+				lastErr = err
+			}
+			return nil, lastErr
+		},
+	}
+	log.Printf("[dns] no usable /etc/resolv.conf (Android/Termux?) — using public DNS %v", servers)
+}
 
 // printBanner mirrors the GLM-ZAI-2API startup banner.
 func printBanner() {
@@ -30,6 +64,7 @@ func printBanner() {
 }
 
 func main() {
+	fixResolverForAndroid()
 	printBanner()
 	config.LoadDotEnv()
 	// LOG_FILE: empty (default) = console only; a path = logs ALSO go to
