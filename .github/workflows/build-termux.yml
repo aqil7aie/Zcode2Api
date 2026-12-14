@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.1.4-termux1"
+          TAG="v1.1.4-termux2"
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG" \
             dist/zcode2api-termux-arm64.zip \
@@ -65,4 +65,4 @@ jobs:
             dist/zcode2api-linux-amd64 \
             dist/SHA256SUMS.txt \
             --title "Zcode2Api 1.1.4 — Termux arm64 build" \
-            --notes "Unofficial Termux build of D3-vin/Zcode2Api v1.1.4 with an Android DNS resolver patch. Download zcode2api-termux-arm64.zip, unzip in Termux, run bash start.sh (needs: pkg install nodejs). Dashboard: http://127.0.0.1:3101 — login token is in the bundled .env (localhost only, changeable)."
+            --notes "Unofficial Termux build of D3-vin/Zcode2Api v1.1.4 with Android DNS + embedded Mozilla CA bundle patches (Termux has no system CA store). Download zcode2api-termux-arm64.zip, unzip in Termux, run bash start.sh (needs: pkg install nodejs). Dashboard: http://127.0.0.1:3101 — login token is in the bundled .env (localhost only, changeable)."
