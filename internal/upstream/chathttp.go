@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"zcode2api/internal/tlsroots"
 )
 
 var chatTransports sync.Map // egress URL ("" = direct) -> *http.Transport
@@ -34,6 +36,7 @@ func chatTransport(proxyURL *url.URL) *http.Transport {
 		ResponseHeaderTimeout: 120 * time.Second,
 		MaxIdleConnsPerHost:   8,
 		IdleConnTimeout:       90 * time.Second,
+		TLSClientConfig:       tlsroots.Config(),
 	}
 	if proxyURL != nil {
 		t.Proxy = http.ProxyURL(proxyURL)
