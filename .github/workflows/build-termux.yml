@@ -48,7 +48,7 @@ jobs:
           mkdir -p pkg/zcode2api-termux
           cp dist/zcode2api-linux-arm64 pkg/zcode2api-termux/zcode2api
           cp termux/start.sh termux/README-TERMUX.txt pkg/zcode2api-termux/
-          printf 'HOST=127.0.0.1\nPORT=3101\nAUTH_TOKEN=aqeel-glm\n' > pkg/zcode2api-termux/.env
+          printf 'HOST=127.0.0.1\nPORT=3101\nAUTH_TOKEN=aqeel-glm\nREQUEST_HOLD=60s\n' > pkg/zcode2api-termux/.env
           chmod +x pkg/zcode2api-termux/zcode2api pkg/zcode2api-termux/start.sh
           cd pkg && zip -r ../dist/zcode2api-termux-arm64.zip zcode2api-termux
           cd .. && sha256sum dist/* | tee dist/SHA256SUMS.txt
