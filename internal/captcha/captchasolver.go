@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"zcode2api/internal/config"
+	"zcode2api/internal/tlsroots"
 )
 
 var ErrCaptchaUnavailable = errors.New("captcha solver unavailable")
@@ -59,7 +60,7 @@ func ClientConfigs(ctx context.Context) []byte {
 	if err != nil {
 		return cfgRaw
 	}
-	client := &http.Client{Timeout: 15 * time.Second, Transport: &http.Transport{Proxy: nil}}
+	client := &http.Client{Timeout: 15 * time.Second, Transport: tlsroots.Apply(&http.Transport{Proxy: nil})}
 	if resp, err := client.Do(req); err == nil {
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
