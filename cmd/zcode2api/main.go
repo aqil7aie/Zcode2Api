@@ -12,6 +12,7 @@ import (
 
 	"zcode2api/internal/config"
 	"zcode2api/internal/gateway"
+	"zcode2api/internal/tlsroots"
 )
 
 // fixResolverForAndroid: on Android/Termux there is no /etc/resolv.conf,
@@ -82,6 +83,7 @@ func main() {
 	// egress serves the real Sectigo chain, so scrub the mitm env: the server
 	// must go direct with system roots like in production.
 	config.ScrubMitmEnv()
+	tlsroots.InstallDefault()
 	cfg := config.LoadConfig()
 	s, err := gateway.NewServer(cfg)
 	if err != nil {
