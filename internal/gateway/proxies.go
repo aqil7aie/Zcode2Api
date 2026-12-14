@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 	"zcode2api/internal/proxy"
+	"zcode2api/internal/tlsroots"
 )
 
 type ProxyProfile struct {
@@ -304,7 +305,7 @@ func probeIP(proxyURL string) (string, int64, error) {
 		}
 		proxy = http.ProxyURL(u)
 	} // empty → direct (no proxy)
-	tr := &http.Transport{Proxy: proxy}
+	tr := tlsroots.Apply(&http.Transport{Proxy: proxy})
 	client := &http.Client{Timeout: 12 * time.Second, Transport: tr}
 	var lastErr error
 	for _, svc := range ipProbeServices {
