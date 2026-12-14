@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"zcode2api/internal/config"
+	"zcode2api/internal/tlsroots"
 	"zcode2api/internal/util"
 )
 
@@ -28,7 +29,7 @@ func NewD3Solver(cfg config.Config) *D3Solver {
 		cfg: cfg,
 		http: &http.Client{
 			Timeout:   30 * time.Second,
-			Transport: &http.Transport{Proxy: nil}, // D3 API itself is direct
+			Transport: tlsroots.Apply(&http.Transport{Proxy: nil}), // D3 API itself is direct
 		},
 	}
 }
